@@ -1,0 +1,8 @@
+[package]
+name = "sdl"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+err.workspace = true
+sdl3-sys = "0.7.4"
