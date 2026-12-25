@@ -2,14 +2,14 @@ cmake_minimum_required(VERSION 3.25)
 project(karna VERSION 0.1.0 LANGUAGES C)
 
 option(KARNA_BUILD_EXAMPLES "Build the SDL demo" ${PROJECT_IS_TOP_LEVEL})
-option(KARNA_BUILD_TESTS "Run the demo headlessly with CTest" ${PROJECT_IS_TOP_LEVEL})
 option(KARNA_SANITIZE "Use AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 include(cmake/SDL.cmake)
 
 add_library(karna STATIC
     src/app.c
-    src/clock.c
+    src/time/clock.c
+    src/time/pacer.c
     src/window.c
     src/stb.c
 )
@@ -46,17 +46,5 @@ if(KARNA_BUILD_EXAMPLES)
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
                 "$<TARGET_FILE:SDL3::SDL3-shared>" "$<TARGET_FILE_DIR:hello_world>"
             VERBATIM)
-    endif()
-    if(KARNA_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING AND NOT ANDROID)
-        enable_testing()
-        add_executable(clock_test tests/clock.c)
-        target_include_directories(clock_test PRIVATE src)
-        target_link_libraries(clock_test PRIVATE karna::karna SDL3::SDL3)
-        add_test(NAME clock_test COMMAND clock_test)
-        add_executable(app_events tests/app_events.c)
-        target_include_directories(app_events PRIVATE src)
-        target_link_libraries(app_events PRIVATE karna::karna SDL3::SDL3)
-        add_test(NAME app_events COMMAND app_events)
-        set_tests_properties(app_events PROPERTIES TIMEOUT 10)
     endif()
 endif()

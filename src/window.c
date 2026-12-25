@@ -1,6 +1,6 @@
 #include "internal/app.h"
+#include "internal/window.h"
 
-#include <karna/window.h>
 #include <karna/math.h>
 #include <karna/types.h>
 
@@ -13,11 +13,6 @@
 
 #include <stdlib.h>
 #include <stb_ds.h>
-
-struct KnWindow {
-    SDL_Window *raw;
-    KnSize size;
-};
 
 KnWindow *kn_window_create(KnApp *app, const char *title, u32 width, u32 height) {
     KnWindow *window = malloc(sizeof *window);
@@ -39,7 +34,11 @@ KnWindow *kn_window_create(KnApp *app, const char *title, u32 width, u32 height)
         return NULL;
     }
 
-    *window = (KnWindow){.raw = raw, .size = kn_size(width, height)};
+    *window = (KnWindow){
+        .raw = raw,
+        .pacer = kn_pacer_default(),
+    };
+
     hmput(app->windows, id, window);
 
     return window;

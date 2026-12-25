@@ -1,8 +1,9 @@
 #pragma once
 
+#include "clock.h"
+#include "window.h"
 
 #include <karna/app.h>
-#include <karna/window.h>
 
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_gpu.h>
@@ -13,7 +14,8 @@ typedef struct {
 } KnWindowEntry;
 
 struct KnApp {
+    bool should_quit;
     SDL_GPUDevice *device;
     KnWindowEntry *windows;
-    bool should_quit;
+    KnClock clock;
 };

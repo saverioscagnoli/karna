@@ -11,17 +11,17 @@ typedef struct {
    u64 elapsed;
    u64 dropped;
    f64 scale;
-} Clock;
+} KnClock;
 
-Clock *kn_clock_default(void);
+KnClock kn_clock_default(void);
 
-void kn_clock_set_target_tps(Clock *clock, u64 target);
-void kn_clock_advance(Clock *clock, u64 now);
-void kn_clock_consume(Clock *clock);
-void kn_clock_set_scale(Clock *clock, f64 scale);
+void kn_clock_set_target_tps(KnClock *clock, u64 target);
+void kn_clock_advance(KnClock *clock, u64 now);
+void kn_clock_consume(KnClock *clock);
+void kn_clock_set_scale(KnClock *clock, f64 scale);
 
-bool kn_clock_should_tick(Clock *clock);
+bool kn_clock_should_tick(KnClock *clock);
 
-u64 kn_clock_next_tick(Clock *clock);
+u64 kn_clock_next_tick(KnClock *clock);
 
-double kn_clock_alpha(Clock *clock);
+double kn_clock_alpha(KnClock *clock);

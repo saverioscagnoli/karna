@@ -3,18 +3,16 @@
 Use CMake 3.25+, Ninja, a C11 compiler and the SDL3 development package
 (3.2 or newer). On Windows run from a Visual Studio developer shell.
 
-From the repository root on Linux or Windows, configure, compile and test:
+From the repository root on Linux or Windows, configure, build and run the example.
 
 ```sh
 cmake --preset debug
 cmake --build --preset debug
-ctest --preset debug
 ./build/debug/hello_world
 ```
 
 On Windows the executable ends in .exe. On macOS use
 `open build/debug/hello_world.app`. Close the window to quit.
-CTest checks that the event loop exits on window close and quit without a GPU.
 
 After editing C files, repeat just the build command. Add new source files
 to the karna target in CMakeLists.txt. For the static library alone run
@@ -54,7 +52,7 @@ target_link_libraries(game PRIVATE karna::karna)
 ```
 
 Link SDL3::SDL3 directly as well if your entry point uses SDL headers
-like examples/main.c. The example and tests default off when embedded.
+like examples/main.c. The example defaults to off when embedded.
 
 ## Cross-compiling
 

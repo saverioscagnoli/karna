@@ -18,3 +18,8 @@ typedef double f64;
 
 typedef size_t usize;
 typedef ptrdiff_t isize;
+
+typedef struct {
+    bool has_value;
+    u64 value;
+} OptionU64;
