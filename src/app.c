@@ -45,6 +45,7 @@ KnApp *kn_new_app(void) {
         .clock = kn_clock_default()
     };
 
+    // To remove
     if (!kn_window_create(app, "bruh moment #2", 800, 600)) {
         kn_destroy_app(app);
         return NULL;
@@ -115,6 +116,7 @@ void kn_run_app(KnApp *app) {
 
             deadline = SDL_min(deadline, window_deadline);
         }
+
         u64 now_sleep = SDL_GetTicksNS();
         if (deadline > now_sleep)
             SDL_DelayPrecise(deadline - now_sleep);
