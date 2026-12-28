@@ -1,6 +1,7 @@
 #pragma once
 
 #include "clock.h"
+#include "scene_manager.h"
 #include "window.h"
 
 #include <karna/app.h>
@@ -18,4 +19,5 @@ struct KnApp {
     SDL_GPUDevice *device;
     KnWindowEntry *windows;
     KnClock clock;
+    KnSceneManager scenes;
 };

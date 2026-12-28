@@ -1,8 +1,11 @@
 #include "internal/app.h"
 #include "internal/clock.h"
 #include "internal/pacer.h"
+#include "internal/scene_manager.h"
+#include "internal/time.h" // IWYU pragma: keep
 #include "internal/window.h"
-#include "karna/types.h"
+
+#include <karna/scene.h>
 
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
@@ -54,6 +57,103 @@ KnApp *kn_new_app(void) {
     return app;
 }
 
+KnSceneManager *kn_app_scenes(KnApp *app) {
+    return &app->scenes;
+}
+
+static void fixed_update_scene(KnApp *app, KnWindow *window, KnScene *scene) {
+   if (!scene->fixed_update) return;
+
+   KnTime time = {
+       .clock = &app->clock,
+       .pacer = &window->pacer,
+   };
+
+   KnUpdateContext ctx = {
+       .window = window,
+       .time = &time,
+       .scenes = &app->scenes,
+   };
+
+   scene->fixed_update(scene->state, &ctx);
+}
+
+static void fixed_update_scenes(KnApp *app, KnWindow *window) {
+    KnSceneManager *manager = &app->scenes;
+
+    for (isize i = arrlen(manager->stack); i-- > 0;) {
+        KnScene *scene = &manager->stack[i];
+
+        fixed_update_scene(app, window, scene);
+
+        if (!scene->update_below)
+            break;
+    }
+}
+
+static void update_scene(KnApp *app, KnWindow *window, KnScene *scene) {
+    if (!scene->update) return;
+
+    KnTime time = {
+        .clock = &app->clock,
+        .pacer = &window->pacer,
+    };
+
+    KnUpdateContext ctx = {
+        .window = window,
+        .time = &time,
+        .scenes = &app->scenes,
+    };
+
+    scene->update(scene->state, &ctx);
+}
+
+static void update_scenes(KnApp *app, KnWindow *window) {
+    KnSceneManager *manager = &app->scenes;
+
+    for (isize i = arrlen(manager->stack); i-- > 0;) {
+        KnScene *scene = &manager->stack[i];
+
+        update_scene(app, window, scene);
+
+        if (!scene->update_below)
+            break;
+    }
+}
+
+static void draw_scene(KnApp *app, KnWindow *window, const KnScene *scene) {
+    if (!scene->draw) return;
+
+    const KnTime time = {
+        .clock = &app->clock,
+        .pacer = &window->pacer,
+    };
+
+    KnDrawContext ctx = {
+        .window = window,
+        .time = &time,
+    };
+
+    scene->draw(scene->state, &ctx);
+}
+
+static void draw_scenes(KnApp *app, KnWindow *window) {
+    KnSceneManager *manager = &app->scenes;
+    isize count = arrlen(manager->stack);
+    isize first = count;
+
+    while (first > 0) {
+        first--;
+
+        if (!manager->stack[first].draw_below)
+            break;
+    }
+
+    for (isize i = first; i < count; i++) {
+        draw_scene(app, window, &manager->stack[i]);
+    }
+}
+
 void kn_run_app(KnApp *app) {
     if (!app) return;
 
@@ -86,10 +186,23 @@ void kn_run_app(KnApp *app) {
 
         if (app->should_quit) break;
 
+        if (arrlen(app->scenes.commands) && hmlen(app->windows)) {
+            KnWindow *window = app->windows[0].value;
+            KnTime time = { .clock = &app->clock, .pacer = &window->pacer };
+            KnLoadContext load = { .window = window, .time = &time, .scenes = &app->scenes };
+            KnUnloadContext unload = { .scenes = &app->scenes };
+            kn_scene_manager_flush(&app->scenes, &load, &unload);
+        }
+
         u64 now = SDL_GetTicksNS();
         kn_clock_advance(&app->clock, now);
 
         while (kn_clock_should_tick(&app->clock)) {
+            for (isize i = 0; i < hmlen(app->windows); i++) {
+                KnWindow *window = app->windows[i].value;
+                fixed_update_scenes(app, window);
+            }
+
             kn_clock_consume(&app->clock);
         }
 
@@ -101,6 +214,9 @@ void kn_run_app(KnApp *app) {
             }
 
             kn_pacer_record(&window->pacer, now);
+
+            update_scenes(app, window);
+            draw_scenes(app, window);
         }
 
         u64 now_rendered = SDL_GetTicksNS();
@@ -125,6 +241,9 @@ void kn_run_app(KnApp *app) {
 
 void kn_destroy_app(KnApp *app) {
     if (!app) return;
+
+    KnUnloadContext unload = { .scenes = &app->scenes };
+    kn_scene_manager_destroy(&app->scenes, &unload);
 
     while (hmlen(app->windows) > 0) {
         kn_window_destroy(app, app->windows[0].value);

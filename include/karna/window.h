@@ -1,4 +1,5 @@
 #pragma once
+
 #include <karna/math.h>
 
 typedef struct KnWindow KnWindow;

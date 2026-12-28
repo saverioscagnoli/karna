@@ -8,8 +8,11 @@ include(cmake/SDL.cmake)
 
 add_library(karna STATIC
     src/app.c
+    src/log.c
+    src/scene_manager.c
     src/time/clock.c
     src/time/pacer.c
+    src/time/time.c
     src/window.c
     src/stb.c
 )
@@ -39,6 +42,8 @@ if(KARNA_BUILD_EXAMPLES)
         set_target_properties(hello_world PROPERTIES OUTPUT_NAME main)
     else()
         add_executable(hello_world MACOSX_BUNDLE examples/main.c)
+        add_executable(demo examples/demo.c)
+        target_link_libraries(demo PRIVATE karna::karna)
     endif()
     target_link_libraries(hello_world PRIVATE karna::karna SDL3::SDL3)
     if(WIN32 AND TARGET SDL3::SDL3-shared)

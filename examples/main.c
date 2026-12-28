@@ -1,10 +1,12 @@
 #include <karna/app.h>
+#include <karna/log.h>
 #include <SDL3/SDL_main.h>
 
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
 
+    kn_log_init(KN_LOG_DEBUG);
     KnApp *app = kn_new_app();
     if (!app) return 1;
 
