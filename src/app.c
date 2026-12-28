@@ -1,12 +1,14 @@
 #include "app.h"
 #include "karna/app.h"
 #include "karna/window.h"
+#include "time/clock.h"
+#include "time/pacer.h"
 
-#include <SDL3/SDL_events.h>
-#include <SDL3/SDL_timer.h>
 #include <karna/log.h>
 #include <karna/types.h>
 
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_gpu.h>
@@ -40,6 +42,7 @@ void ka_app_window_create(KaApp *app, const char *title, u32 width, u32 height) 
 
     *window = (KaWindow) {
         .raw = raw,
+        .pacer = ka_pacer_create(),
     };
 
     ka_log_debug("successfully created window '%s' (%ux%u)", title, width, height);
@@ -83,6 +86,7 @@ KaApp *ka_app_new(void) {
         .should_quit = false,
         .device = device,
         .windows = NULL,
+        .clock = ka_clock_create(),
     };
 
     // TODO: Remove this and make dynamic window creation
@@ -125,8 +129,42 @@ void ka_app_run(KaApp *app) {
         if (app->should_quit)
             return;
 
-        ka_log_debug("broh");
-        SDL_DelayPrecise(1666);
+        u64 now = SDL_GetTicksNS();
+        ka_clock_advance(&app->clock, now);
+
+        while (ka_clock_should_tick(&app->clock)) {
+            for (isize i = 0; i < hmlen(app->windows); i++) {
+                KaWindow *window = app->windows[i].value;
+                // Fixed update here
+            }
+
+            ka_clock_consume(&app->clock);
+        }
+
+        for (isize i = 0; i < hmlen(app->windows); i++) {
+            KaWindow *window = app->windows[i].value;
+
+            if (!ka_pacer_is_due(&window->pacer, now))
+                continue;
+
+            ka_pacer_record(&window->pacer, now);
+            // update scene
+            // draw scene
+        }
+
+        u64 now_after_render = SDL_GetTicksNS();
+        u64 deadline = ka_clock_next_tick(&app->clock);
+
+        for (isize i = 0; i < hmlen(app->windows); i++) {
+            KaWindow *window = app->windows[i].value;
+            u64 next = ka_pacer_deadline(&window->pacer);
+
+           deadline = SDL_min(deadline, next);
+        }
+
+        u64 now_sleep = SDL_GetTicksNS();
+        if (deadline > now_sleep)
+            SDL_DelayPrecise(deadline - now_sleep);
     }
 }
 

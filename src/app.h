@@ -1,6 +1,7 @@
 #pragma once
 
 #include "window.h" // IWYU pragma: keep
+#include "time/clock.h"
 
 #include <karna/app.h>
 #include <karna/types.h>
@@ -19,6 +20,7 @@ struct KaApp {
     bool should_quit;
     SDL_GPUDevice *device;
     KaWindowEntry *windows;
+    KaClock clock;
 };
 
 void ka_app_window_create(KaApp *app, const char *title, u32 width, u32 height);
