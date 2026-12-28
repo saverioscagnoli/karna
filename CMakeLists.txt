@@ -1,55 +1,19 @@
-cmake_minimum_required(VERSION 3.25)
-project(karna VERSION 0.1.0 LANGUAGES C)
+cmake_minimum_required(VERSION 3.21)
+project(karna LANGUAGES C)
 
-option(KARNA_BUILD_EXAMPLES "Build the SDL demo" ${PROJECT_IS_TOP_LEVEL})
-option(KARNA_SANITIZE "Use AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(NOT TARGET SDL3::SDL3)
+    find_package(SDL3 3.2 CONFIG REQUIRED)
+endif()
 
-include(cmake/SDL.cmake)
-
-add_library(karna STATIC
-    src/app.c
-    src/log.c
-    src/scene_manager.c
-    src/time/clock.c
-    src/time/pacer.c
-    src/time/time.c
-    src/window.c
-    src/stb.c
-)
-add_library(karna::karna ALIAS karna)
+file(GLOB_RECURSE KARNA_SOURCES CONFIGURE_DEPENDS "src/*.c")
+add_library(karna STATIC ${KARNA_SOURCES})
+target_compile_features(karna PUBLIC c_std_17)
+set_target_properties(karna PROPERTIES C_EXTENSIONS OFF)
 target_include_directories(karna PUBLIC include)
-target_compile_features(karna PUBLIC c_std_11)
 target_link_libraries(karna PUBLIC SDL3::SDL3)
-set_target_properties(karna PROPERTIES POSITION_INDEPENDENT_CODE ON C_EXTENSIONS OFF)
 
-if(MSVC)
-    target_compile_options(karna PRIVATE /W4)
-else()
-    target_compile_options(karna PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-if(KARNA_SANITIZE)
-    if(MSVC OR NOT CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
-        message(FATAL_ERROR "KARNA_SANITIZE requires GCC or Clang with GNU-style flags")
-    endif()
-    target_compile_options(karna PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(karna PUBLIC -fsanitize=address,undefined)
-endif()
-
-if(KARNA_BUILD_EXAMPLES)
-    if(ANDROID)
-        add_library(hello_world SHARED examples/main.c)
-        set_target_properties(hello_world PROPERTIES OUTPUT_NAME main)
-    else()
-        add_executable(hello_world MACOSX_BUNDLE examples/main.c)
-        add_executable(demo examples/demo.c)
-        target_link_libraries(demo PRIVATE karna::karna)
-    endif()
-    target_link_libraries(hello_world PRIVATE karna::karna SDL3::SDL3)
-    if(WIN32 AND TARGET SDL3::SDL3-shared)
-        add_custom_command(TARGET hello_world POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "$<TARGET_FILE:SDL3::SDL3-shared>" "$<TARGET_FILE_DIR:hello_world>"
-            VERBATIM)
-    endif()
+if(PROJECT_IS_TOP_LEVEL)
+    add_executable(demo examples/demo.c)
+    target_link_libraries(demo PRIVATE karna)
+    add_custom_target(run COMMAND demo DEPENDS demo USES_TERMINAL)
 endif()

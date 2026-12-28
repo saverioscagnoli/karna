@@ -1,5 +1,7 @@
 #include <karna/log.h>
+
 #include <SDL3/SDL_log.h>
+
 #include <stdio.h>
 
 #define CYAN   "\x1b[36m"
@@ -26,7 +28,7 @@ static const char *category_name(int category) {
     }
 }
 
-static void kn_log_output(void *userdata, int category, SDL_LogPriority priority, const char *message) {
+static void ka_log_output(void *userdata, int category, SDL_LogPriority priority, const char *message) {
     (void)userdata;
 
     const char *color;
@@ -42,22 +44,21 @@ static void kn_log_output(void *userdata, int category, SDL_LogPriority priority
         default:                        color = GREEN;  level = "INFO"; break;
     }
 
-    fprintf(stderr, "%s[%s]" RESET " " GRAY "[%s]" RESET " " WHITE "%s" RESET "\n",
-            color, level, category_name(category), message);
+    fprintf(stderr, "%s[%s]" RESET " " GRAY "[%s]" RESET " " WHITE "%s" RESET "\n", color, level, category_name(category), message);
 }
 
 static SDL_LogPriority to_sdl_priority(KnLogLevel level) {
     switch (level) {
-        case KN_LOG_TRACE: return SDL_LOG_PRIORITY_TRACE;
-        case KN_LOG_DEBUG: return SDL_LOG_PRIORITY_DEBUG;
-        case KN_LOG_INFO:  return SDL_LOG_PRIORITY_INFO;
-        case KN_LOG_WARN:  return SDL_LOG_PRIORITY_WARN;
-        case KN_LOG_ERROR: return SDL_LOG_PRIORITY_ERROR;
+        case KA_LOG_TRACE: return SDL_LOG_PRIORITY_TRACE;
+        case KA_LOG_DEBUG: return SDL_LOG_PRIORITY_DEBUG;
+        case KA_LOG_INFO:  return SDL_LOG_PRIORITY_INFO;
+        case KA_LOG_WARN:  return SDL_LOG_PRIORITY_WARN;
+        case KA_LOG_ERROR: return SDL_LOG_PRIORITY_ERROR;
     }
     return SDL_LOG_PRIORITY_INFO;
 }
 
-void kn_log_init(KnLogLevel level) {
-    SDL_SetLogOutputFunction(kn_log_output, NULL);
+void ka_log_init(KnLogLevel level) {
+    SDL_SetLogOutputFunction(ka_log_output, NULL);
     SDL_SetLogPriorities(to_sdl_priority(level));
 }

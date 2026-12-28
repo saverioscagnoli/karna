@@ -1,10 +1,8 @@
 #pragma once
 
-typedef struct KnApp KnApp;
-typedef struct KnSceneManager KnSceneManager;
+typedef struct KaApp KaApp;
 
-KnApp *kn_new_app(void);
-KnSceneManager *kn_app_scenes(KnApp *app);
+KaApp *ka_app_new(void);
 
-void kn_run_app(KnApp *app);
-void kn_destroy_app(KnApp *app);
+void ka_app_run(KaApp *app);
+void ka_app_destroy(KaApp *app);

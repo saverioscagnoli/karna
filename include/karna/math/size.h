@@ -1,12 +1,15 @@
 #pragma once
 
-#include <karna/types.h>
+#include "../types.h"
 
-typedef struct KnSize {
+typedef struct {
     u32 width;
     u32 height;
-} KnSize;
+} KaSize;
 
-static inline KnSize kn_size(u32 width, u32 height) {
-    return (KnSize){ width, height };
+static inline KaSize ka_size(u32 width, u32 height) {
+    return (KaSize){
+        .width = width,
+        .height = height,
+    };
 }
